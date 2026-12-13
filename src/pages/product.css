@@ -81,9 +81,10 @@
   background: radial-gradient(ellipse closest-side, #8762f34a, transparent);
   z-index: -1;
 }
-.device > div {
+.device-frame {
   margin: auto;
   width: min(100%, 38svh, 365px);
+  box-sizing: border-box;
   padding: 7px;
   border-radius: 14% / 6.6%;
   background: #08080b;
@@ -92,13 +93,17 @@
     inset 0 0 0 2px #25242e,
     0 25px 48px #0009;
 }
-.device :is(img, video) {
-  width: 100%;
-  aspect-ratio: 9/20;
-  object-fit: contain;
-  display: block;
+.device-screen {
+  aspect-ratio: 320 / 703;
+  overflow: hidden;
   border-radius: 12% / 5.5%;
-  background: black;
+  background: #08080b;
+}
+.device-screen :is(img, video) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 .device figcaption {
   font-size: 15px;
@@ -327,6 +332,9 @@
 .menu-feature summary::-webkit-details-marker {
   display: none;
 }
+.menu-feature[open] summary svg {
+  transform: rotate(180deg);
+}
 .menu-feature a {
   display: block;
   padding: 10px 16px;
@@ -378,8 +386,8 @@
   .story {
     gap: 24px;
   }
-  .device > div {
-    width: min(73vw, 42svh, 330px);
+  .device-frame {
+    width: min(68vw, 36svh, 310px);
   }
   .reading,
   .journal,

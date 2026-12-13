@@ -38,28 +38,30 @@ function Device({ feature, video, eager = false, note }: { feature: Feature; vid
   }, [video])
   return (
     <figure className="device">
-      <div>
-        {video ? (
-          <video
-            ref={ref}
-            controls
-            muted
-            playsInline
-            preload="none"
-            poster={image(feature.media)}
-            aria-label={feature.preview}
-            onPlay={() => track('product_video_played', { source: feature.slug })}
-          >
-            <source src={video} type={video.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
-          </video>
-        ) : (
-          <img
-            src={image(feature.media)}
-            alt={feature.preview}
-            fetchPriority={eager ? 'high' : 'auto'}
-            loading={eager ? 'eager' : 'lazy'}
-          />
-        )}
+      <div className="device-frame">
+        <div className="device-screen">
+          {video ? (
+            <video
+              ref={ref}
+              controls
+              muted
+              playsInline
+              preload="none"
+              poster={image(feature.media)}
+              aria-label={feature.preview}
+              onPlay={() => track('product_video_played', { source: feature.slug })}
+            >
+              <source src={video} type={video.endsWith('.webm') ? 'video/webm' : 'video/mp4'} />
+            </video>
+          ) : (
+            <img
+              src={image(feature.media)}
+              alt={feature.preview}
+              fetchPriority={eager ? 'high' : 'auto'}
+              loading={eager ? 'eager' : 'lazy'}
+            />
+          )}
+        </div>
       </div>
       <figcaption>{feature.preview}
         {note && <strong className="sample-note" key={note}>Demo / {note}</strong>}

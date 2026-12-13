@@ -20,7 +20,12 @@ function FeatureMenu() {
         if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
       }}
     >
-      <summary className="px-4 py-3 md:p-0">Features &#8964;</summary>
+      <summary className="flex items-center gap-1.5 px-4 py-3 leading-none md:p-0">
+        <span>Features</span>
+        <svg aria-hidden="true" className="size-3.5 shrink-0 transition-transform duration-200" viewBox="0 0 16 16" fill="none">
+          <path d="m3.5 6 4.5 4 4.5-4" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </summary>
       <div className="rounded-3xl border border-white/10 bg-[#121216] p-2 shadow-2xl md:absolute md:right-0 md:top-10 md:w-[350px]">
         <a href="/features">All features &rarr;</a>
         {features.map((f) => (
