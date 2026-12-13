@@ -1,300 +1,40 @@
 import { LegalLayout } from '../components/legal/LegalLayout'
-import { AlertCircle, CheckCircle, Shield } from '../components/ui/Icons'
-import { legalConfig } from '../config/legal'
-import { Link, PageMeta } from '../lib/router'
+import { LegalSections, type LegalSection } from '../components/legal/LegalSections'
+import { legalConfig as legal } from '../config/legal'
+import { PageMeta } from '../lib/router'
+
+const sections: LegalSection[] = [
+  { title: 'Scope and identity', body: 'This policy covers the Zeno Finance Android app and the marketing website at https://zeno.sahiltech.app. The developer identifier is sahilpvt (Zeno Finance); the Android package is com.sahilmulla.pocketflow. Website data and app data follow different paths described below.' },
+  { title: 'Information you provide on the website', body: 'Waitlist submissions may include your email, chosen financial goal, marketing consent, submission time, and campaign attribution. Support and research forms collect the information you choose to submit. Supabase Edge Functions receive these submissions. Do not enter transaction details or sensitive financial credentials in website forms.' },
+  { title: 'Website security and campaign data', body: 'The website reads UTM parameters, content_id, and the referring site to understand campaign origin. Its backend uses a salted IP hash and browser User-Agent for abuse prevention and rate limiting. See the Cookie Policy for exact browser storage and third-party resources.' },
+  { title: 'Local financial records', body: 'The app stores the financial ledger, accounts, transactions, budgets, saving goals, recurring subscriptions, merchant rules, privacy requests, and nominee records on your device in AsyncStorage (Android SQLite RKStorage / AsyncStorage). These records are not uploaded to Google or Supabase.' },
+  { title: 'Authentication and session security', body: 'You may use Native Google Sign-In, email six-digit OTP through Supabase Auth and Resend, or local-only Guest Mode. The Google native SDK exchanges an ID token with Supabase using signInWithIdToken and requests only openid, profile, and email. It does not request Gmail, Drive, Contacts, or birthdate/age scopes. Auth tokens are stored in chunked, hardware-backed expo-secure-store. Supabase verified identity linking can preserve an existing verified-email account, profile, and entitlements.' },
+  { title: 'Guest Mode', body: 'Guest Mode keeps use local to your device and does not create a cloud sign-in profile. If you later sign in, review the app’s account flow and your local records before switching devices or clearing data.' },
+  { title: 'Android backup and device transfer', body: 'Android cloud-backup excludes primary financial databases RKStorage* and AsyncStorage* and auth preferences PocketflowAuth.xml. Android device-transfer currently includes RKStorage and AsyncStorage but excludes PocketflowAuth.xml. A device transfer can therefore carry local financial records. Protect both devices and review Android transfer settings.' },
+  { title: 'Manual exports', body: 'JSON and CSV exports are plaintext files under your control. Anyone with access to an exported file may read it. Choose a secure destination and delete copies you no longer need.' },
+  { title: 'Smart Auto-Track', body: 'With Android Notification Access enabled, UpiNotificationListenerService reads supported payment notifications locally to extract transaction details. Zeno does not declare or use READ_SMS or RECEIVE_SMS. Review detected entries because notifications can be incomplete or misclassified; revoke access in Android settings whenever you wish.' },
+  { title: 'Quick Add and accessibility', body: 'QuickAddAccessibilityService detects only a double-press of KEYCODE_VOLUME_DOWN. canRetrieveWindowContent is false: it does not read screen content, inspect passwords, or control other apps. You can instead use the Quick Settings tile, launcher shortcut, or home shortcut. Accessibility access is voluntary and can be revoked in Android settings.' },
+  { title: 'Zeno Moments overlays', body: 'Zeno Moments uses Android WindowManager TYPE_APPLICATION_OVERLAY. The app evaluates moments locally, respecting quiet hours, cooldowns, lock-screen suppression, and a 12-hour expiry for deferred moments. The native “Enable Zeno Moments” disclosure appears before Android’s Display over other apps settings (ACTION_MANAGE_OVERLAY_PERMISSION). You can disable overlay access in Android settings.' },
+  { title: 'Zeno AI', body: 'Zeno AI queries and insights are processed entirely on your device. Financial records and queries are not sent to external LLM APIs. Outputs are informational and may be inaccurate.' },
+  { title: 'Voice expense entry', body: 'Voice entry delegates spoken audio to Android’s SpeechRecognizer service, which may be provided by your device or its speech service. Zeno does not save raw audio recordings. Review the speech service’s privacy controls and the parsed expense before saving.' },
+  { title: 'Optional product analytics', body: 'PostHog product analytics is disabled by default (defaultOptIn: false). Only explicit consent in Profile → Privacy & Data → Privacy Consents enables it. When enabled, it sends a pseudonymous user ID and one of 11 allowlisted non-financial event names. Automatic exception and rejection capture is disabled. Withdraw consent in the same screen at any time.' },
+  { title: 'Optional crash diagnostics', body: 'Sentry crash diagnostics is disabled by default and requires separate explicit consent in Profile → Privacy & Data → Privacy Consents. sendDefaultPii is false, remote log streaming is off (enableLogs: false), and session replay is 0%. Outbound events and breadcrumbs are scrubbed of PII, credentials, transaction amounts, merchant names, account identifiers, and notification or SMS contents. Withdraw consent in the same screen.' },
+  { title: 'Updates and service providers', body: 'Expo checks OTA bundle and runtime versions through u.expo.dev. Supabase supports authentication and the website’s forms; Resend delivers email OTPs. Opted-in app diagnostics and analytics use Sentry US and PostHog US. The app has no ad SDKs, and we do not sell personal data.' },
+  { title: 'International processing', body: 'Authentication, email delivery, optional diagnostics and analytics, and update checks may involve processing outside India, including the United States through Supabase, Sentry US, PostHog US, and Expo. Your local financial ledger is not uploaded to those services.' },
+  { title: 'Legal basis and Indian law', body: 'Current privacy and security duties include the Information Technology Act, 2000 and applicable SPDI Rules, 2011. Substantive obligations under the Digital Personal Data Protection Act, 2023 and DPDP Rules, 2025 are scheduled to commence on 13 May 2027. This policy describes our rights-request process now and the upcoming DPDP framework without suggesting those future duties already apply.' },
+  { title: 'Access and portability', body: 'Use the in-app Privacy Inventory and JSON/CSV export to inspect or copy locally held records. For information held in our backend, email privacy@zeno.app from the associated address and describe what you need.' },
+  { title: 'Correction and erasure', body: 'You can correct local records in the app and use the in-app wipe to erase device data. A local wipe or uninstall does not delete Supabase auth.users or website records. Until self-service backend deletion is automated, email privacy@zeno.app to request backend access, correction, or deletion.' },
+  { title: 'Consent withdrawal', body: 'Analytics, diagnostics, and Android permissions are separate choices. Withdraw PostHog or Sentry consent in Profile → Privacy & Data → Privacy Consents; revoke native permissions in Android settings. Withdrawal stops future optional collection, though previously processed information may need time to be removed under applicable retention rules.' },
+  { title: 'Privacy requests and grievances', body: 'In-app Privacy Requests entries are a local personal log and are not sent to us. Email privacy@zeno.app for a formal request or grievance. We target a response within 30 days. When the DPDP grievance rules commence, the published response period may not exceed 90 days; you may escalate as provided by law to the Data Protection Board of India.' },
+  { title: 'Right to nominate', body: 'DPDP Section 14 provides for nomination of a person to exercise personal-data rights upon death or incapacity when applicable. An in-app nominee record is local. It is not a bank nominee designation, beneficiary instruction, or financial inheritance instrument. Contact privacy@zeno.app for a formal data-rights nomination request.' },
+  { title: 'Age and onboarding', body: 'Zeno is for people aged 18 or older. Onboarding offers an Under 18 / 18 or older check and blocks under-18 continuation without collecting birthdates or identity documents. Clickable Terms and Privacy links appear below Get Started; accepted versions are recorded without automatically enabling optional analytics, diagnostics, or Android permissions.' },
+  { title: 'Contact and changes', body: 'For privacy or grievance requests, email privacy@zeno.app. We may update this policy as the app or law changes and will identify the effective date and version here.' },
+]
 
 export function PrivacyPolicy() {
-  const { operator, disclaimers, minimumAge } = legalConfig
-
-  return (
-    <LegalLayout
-      title="Privacy Policy"
-      subtitle="How Zeno handles information across our marketing website and local-first personal finance application."
-      badge="Privacy & Data Governance"
-      breadcrumbs={[
-        { label: 'Home', href: '/' },
-        { label: 'Legal' },
-        { label: 'Privacy Policy' },
-      ]}
-    >
-      <PageMeta
-        title="Privacy Policy — Zeno"
-        description="Learn how Zeno protects your privacy. Transparent breakdown of our local-first Android architecture, on-device AI, and marketing website waitlist data handling."
-      />
-
-      {/* Summary Highlights */}
-      <div className="mb-12 grid gap-4 rounded-2xl border border-white/10 bg-white/[0.02] p-5 sm:grid-cols-3 sm:p-6">
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <Shield size={18} className="text-violet-soft" />
-            <span>Local-First Core</span>
-          </div>
-          <p className="text-xs leading-relaxed text-white/60">
-            Financial transactions, budgets, and accounts remain stored locally on your Android device. We do not sync your personal financial ledger to cloud servers.
-          </p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <CheckCircle size={18} className="text-emerald-400" />
-            <span>On-Device AI Assistant</span>
-          </div>
-          <p className="text-xs leading-relaxed text-white/60">
-            Zeno AI queries are processed locally against your device records. Your financial queries are not routed to third-party cloud LLM providers (e.g. Gemini, OpenAI).
-          </p>
-        </div>
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-2 text-sm font-semibold text-white">
-            <AlertCircle size={18} className="text-amber-300" />
-            <span>Opt-In Auto-Track</span>
-          </div>
-          <p className="text-xs leading-relaxed text-white/60">
-            Smart Auto-Track requires your explicit Android Notification Access permission. Only supported transaction alerts are parsed; OTPs and personal messages are discarded.
-          </p>
-        </div>
-      </div>
-
-      {/* Section 1: Scope & Architectural Distinction */}
-      <section className="mb-10">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          1. Architectural Scope: Marketing Website vs. Mobile Application
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          To provide complete transparency, this Privacy Policy clearly distinguishes between two fundamentally separate systems operated under the Zeno product name:
-        </p>
-        <ul className="mt-4 space-y-3 pl-5 text-sm leading-relaxed text-white/70 list-disc">
-          <li>
-            <strong className="text-white">The Marketing Website ({'zeno.app'}):</strong> Our public website is used exclusively to showcase product capabilities, publish informational resources, and allow interested visitors to join our early-access waitlist or contact support.
-          </li>
-          <li>
-            <strong className="text-white">The Zeno Mobile Application (Android):</strong> Our downloadable personal expense tracker is engineered from the ground up on a <span className="text-white font-medium">local-first architecture</span>. Your financial transactions, budgets, category records, and AI inquiries are processed and stored directly on your personal device.
-          </li>
-        </ul>
-      </section>
-
-      {/* Section 2: Website Waitlist Data */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          2. Information Collected by the Marketing Website
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          When you interact with our marketing landing page or join our waitlist, we collect only the minimal information necessary to communicate launch updates and protect our service against abuse:
-        </p>
-
-        <div className="mt-6 space-y-4">
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <h3 className="text-sm font-semibold text-white">A. Email Address &amp; Consent Record</h3>
-            <p className="mt-1 text-xs leading-relaxed text-white/65">
-              When you submit your email in our waitlist form, we record your email address, an affirmative marketing consent flag (<code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">consent_marketing: true</code>), and the exact ISO-8601 timestamp of your submission. We use this strictly to notify you when Zeno beta slots or public releases become available.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <h3 className="text-sm font-semibold text-white">B. Campaign Attribution &amp; Referrer Parameters</h3>
-            <p className="mt-1 text-xs leading-relaxed text-white/65">
-              If you arrived via an external marketing campaign or partner link, our website reads standard URL query parameters (specifically <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">utm_source</code>, <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">utm_medium</code>, <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">utm_campaign</code>, <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">utm_content</code>, and <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">referrer</code>). These values help us understand which communication channels effectively reach prospective users.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <h3 className="text-sm font-semibold text-white">C. Optional Research Feedback</h3>
-            <p className="mt-1 text-xs leading-relaxed text-white/65">
-              Visitors may optionally choose a primary financial goal (e.g. &ldquo;Expense tracking&rdquo;, &ldquo;Budgets &amp; limits&rdquo;, or &ldquo;Zeno AI&rdquo;) from our waitlist dropdown. This non-identifying categorical response helps our engineering team prioritize upcoming features.
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-            <h3 className="text-sm font-semibold text-white">D. Abuse Prevention &amp; Rate-Limiting Signals</h3>
-            <p className="mt-1 text-xs leading-relaxed text-white/65">
-              To defend our edge functions against bot denial-of-service and automated spam, our backend computes a salted SHA-256 hash of the client IP address (<code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">sha256(salt + ip)</code>) alongside the browser User-Agent header. We do not store raw, unhashed IP addresses in waitlist tables. Rate limit buckets automatically expire after 24 hours.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 3: Financial Information in Zeno Mobile Application */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          3. Financial Information in the Zeno Android Application
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          Our core privacy thesis is that personal financial transactions belong to the person who made them. In accordance with this principle:
-        </p>
-
-        <ul className="mt-4 space-y-3 pl-5 text-sm leading-relaxed text-white/70 list-disc">
-          <li>
-            <strong className="text-white">Local-First Ledger:</strong> All transaction records (amounts, merchant names, categories, tags, notes, dates, and spending limit thresholds) are stored locally in an on-device database on your Android hardware.
-          </li>
-          <li>
-            <strong className="text-white">Zero Remote Transmission of Financial Data:</strong> Zeno does not upload your transactions, account balances, or personal financial history to our servers, Supabase, or any cloud database.
-          </li>
-          <li>
-            <strong className="text-white">Complete Offline Functionality:</strong> You can log expenses, inspect budget burn rates, review spending summaries, and query Zeno AI without an active Wi-Fi or cellular data connection.
-          </li>
-          <li>
-            <strong className="text-white">Data Export and Portability:</strong> You maintain full ownership of your records. You may export your transaction history at any time in standard formats (such as CSV or JSON) directly to your device storage.
-          </li>
-        </ul>
-
-        <div className="mt-6 rounded-xl border border-white/10 bg-white/[0.02] p-4 text-xs text-white/60">
-          <strong className="text-white">Backup Notice:</strong> If you utilize third-party Android system backup features (such as Google One or Android Auto-Backup) or manually copy exported files to cloud storage, those backups are governed by your agreement with those respective providers.
-        </div>
-      </section>
-
-      {/* Section 4: Zeno AI Assistant */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          4. Zeno AI Assistant &amp; Local Inference
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          Zeno includes an AI assistant designed to help you analyze spending patterns in plain language (e.g., &ldquo;How much did I spend on dining out this week?&rdquo;):
-        </p>
-
-        <div className="mt-5 space-y-3 text-sm leading-relaxed text-white/70">
-          <p>
-            • <strong className="text-white">Local Processing Model:</strong> The intended architecture of Zeno AI executes model inference locally on your device hardware, evaluating queries directly against your local SQLite database without sending your financial records to external cloud LLM providers (such as Google Gemini, OpenAI, or Anthropic).
-          </p>
-          <p>
-            • <strong className="text-white">No Model Training on Personal Records:</strong> Because your transaction records remain strictly on-device, they are never used to train public machine learning models or commercial foundation models.
-          </p>
-          <p>
-            • <strong className="text-white">Informational Nature &amp; Disclaimers:</strong> {disclaimers.aiAdvice} {disclaimers.financialInstitution}
-          </p>
-        </div>
-      </section>
-
-      {/* Section 5: Smart Auto-Track & Android Permissions */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          5. Smart Auto-Track &amp; Android Notification Access
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          Smart Auto-Track is an optional convenience feature that simplifies expense logging by detecting transaction confirmations:
-        </p>
-
-        <div className="mt-5 space-y-3 text-sm leading-relaxed text-white/70">
-          <p>
-            • <strong className="text-white">Android Notification Access:</strong> The feature relies on Android&rsquo;s <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">NotificationListenerService</code>. This permission is disabled by default and requires your explicit authorization in your device&rsquo;s Android System Settings.
-          </p>
-          <p>
-            • <strong className="text-white">Selective Local Parsing:</strong> When a push alert is posted by a supported banking, card, or payment application, Zeno&rsquo;s local parser extracts only the relevant transaction amount and merchant/payee name.
-          </p>
-          <p>
-            • <strong className="text-white">Immediate Discard of Sensitive Data:</strong> Non-financial notifications, one-time passwords (OTPs), personal text messages, promotional alerts, and alerts from unsupported apps are immediately ignored and never recorded or transmitted.
-          </p>
-          <p>
-            • <strong className="text-white">SMS History Limitation:</strong> Zeno does not inspect or sweep your historical SMS inbox. Detection occurs exclusively in real-time as notifications appear on your device.
-          </p>
-          <p>
-            • <strong className="text-white">User Control &amp; Revocation:</strong> You can disable Smart Auto-Track at any time from Zeno&rsquo;s settings or revoke Notification Access directly in Android&rsquo;s system permissions.
-          </p>
-        </div>
-      </section>
-
-      {/* Section 6: Quick Add & System Notifications */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          6. Quick Add &amp; Local Device Notifications
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          Zeno provides quick-entry shortcuts and optional local alert mechanisms:
-        </p>
-        <ul className="mt-4 space-y-2 pl-5 text-sm leading-relaxed text-white/70 list-disc">
-          <li>
-            <strong className="text-white">Quick Add Shortcuts:</strong> Enables rapid manual transaction logging from your Android home screen or lock screen widget without launching the full application interface.
-          </li>
-          <li>
-            <strong className="text-white">Local Threshold Notifications:</strong> Zeno schedules local on-device notifications to alert you when your monthly category burn rate approaches a defined limit. These notifications originate locally from your phone and are not generated by a remote push server.
-          </li>
-          <li>
-            <strong className="text-white">System Delivery Dependencies:</strong> Notification timing and background execution are subject to Android OEM battery saver policies and user notification settings.
-          </li>
-        </ul>
-      </section>
-
-      {/* Section 7: Third-Party Service Providers */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          7. Third-Party Service Providers
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          We work with a minimal set of infrastructure providers strictly to operate our public marketing website and support channels:
-        </p>
-
-        <div className="mt-6 divide-y divide-white/[0.06] rounded-xl border border-white/[0.08] bg-white/[0.02]">
-          <div className="p-4 text-xs leading-relaxed text-white/70">
-            <strong className="text-sm font-semibold text-white">Supabase Inc.:</strong> Used solely as the backend database for our marketing website waitlist and support ticket reception. Protected by PostgreSQL Row Level Security (RLS) with all public read access revoked. <span className="text-amber-200">Supabase has zero access to Zeno mobile application financial transactions.</span>
-          </div>
-          <div className="p-4 text-xs leading-relaxed text-white/70">
-            <strong className="text-sm font-semibold text-white">Hosting &amp; Edge Infrastructure:</strong> Our static marketing assets, CSS, and edge functions are delivered via modern edge networks (such as Vercel / Cloudflare). These providers process standard HTTP request logs (IP address, requested path) strictly for network security and DDoS mitigation.
-          </div>
-          <div className="p-4 text-xs leading-relaxed text-white/70">
-            <strong className="text-sm font-semibold text-white">No Advertising Brokers or Data Brokers:</strong> We do not sell, rent, or trade your personal email or support information to advertising networks, data brokers, or marketing intermediaries.
-          </div>
-        </div>
-      </section>
-
-      {/* Section 8: Security, Retention & Your Rights */}
-      <section className="mb-10 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          8. Security, Retention &amp; User Privacy Rights
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          We maintain strict organizational and technical safeguards:
-        </p>
-
-        <div className="mt-5 space-y-4 text-sm leading-relaxed text-white/70">
-          <div>
-            <h3 className="font-semibold text-white">Data Retention Policy:</h3>
-            <p className="mt-1 text-xs text-white/65">
-              Waitlist email records and attribution data are retained until the general public launch of Zeno, or until you exercise your right to unsubscribe or request deletion. Support tickets are retained for up to 180 days to resolve technical and customer service requests, after which they are purged.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-white">Your Individual Rights:</h3>
-            <p className="mt-1 text-xs text-white/65">
-              Regardless of your location, you have the right to request access to the personal data we hold about you, request correction of inaccurate data, or request permanent deletion of your waitlist record. You may exercise these rights at any time by contacting our privacy team at <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">{operator.privacyEmail}</code> or using our <Link href="/support" className="text-violet-soft underline hover:text-white">Contact &amp; Support form</Link>.
-            </p>
-          </div>
-
-          <div>
-            <h3 className="font-semibold text-white">Children&rsquo;s Privacy:</h3>
-            <p className="mt-1 text-xs text-white/65">
-              Zeno is not directed to individuals under the age of {minimumAge}. We do not knowingly collect personal information from minors. If you believe a minor has submitted personal information through our waitlist, please contact us immediately for prompt deletion.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Section 9: Legal Operator & Verification Notice */}
-      <section className="mb-12 border-t border-white/[0.08] pt-8">
-        <h2 className="text-xl font-bold tracking-tight text-white md:text-2xl">
-          9. Legal Operator &amp; Contact Details
-        </h2>
-        <p className="mt-3 leading-relaxed text-white/70">
-          For inquiries regarding this Privacy Policy or data protection matters, please direct correspondence to:
-        </p>
-
-        <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-sm leading-relaxed text-white/75">
-          <p className="font-semibold text-white">{operator.name}</p>
-          <p className="mt-1 text-xs text-white/60">Governing Jurisdiction: {operator.jurisdiction}</p>
-          <p className="text-xs text-white/60">Address: {operator.address}</p>
-          <p className="mt-3 text-xs">
-            Privacy &amp; Data Rights Mailbox:{' '}
-            <span className="font-mono text-amber-200">{operator.privacyEmail}</span>
-          </p>
-          <p className="text-xs">
-            Support Portal:{' '}
-            <Link href="/support" className="text-violet-soft underline hover:text-white">
-              zeno.app/support
-            </Link>
-          </p>
-        </div>
-
-        <div className="mt-8 rounded-xl border border-amber-400/20 bg-amber-400/[0.04] p-4 text-xs leading-relaxed text-amber-200/90">
-          <strong className="block font-semibold text-amber-200">Policy Update Notice:</strong> We may revise this Privacy Policy periodically to reflect enhancements to our Android application or changes in regulatory standards. The &ldquo;Last Updated&rdquo; date at the top of this document indicates the effective date of the latest revisions.
-        </div>
-      </section>
-    </LegalLayout>
-  )
+  return <LegalLayout title="Privacy Policy" subtitle="How Zeno Finance handles website information and local app data." badge="Privacy & Data" breadcrumbs={[{ label: 'Home', href: '/' }, { label: 'Legal' }, { label: 'Privacy Policy' }]}>
+    <PageMeta title="Privacy Policy | Zeno Finance" description="Zeno Finance Privacy Policy v2.0, effective December 7, 2026." />
+    <p className="mb-8 break-words rounded-2xl border border-violet-soft/25 bg-violet-soft/[0.08] p-5 text-sm leading-relaxed text-white/75">Version {legal.version} · Effective {legal.effectiveDate} · {legal.developer} · {legal.jurisdiction}</p>
+    <LegalSections sections={sections} />
+  </LegalLayout>
 }

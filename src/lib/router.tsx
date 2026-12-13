@@ -6,6 +6,7 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react'
+import { seoImage, seoOrigin, seoPages, seoSchema, type SeoPath } from '../config/seo'
 
 interface RouterContextType {
   path: string
@@ -23,9 +24,9 @@ function normalizePath(raw: string): string {
   return p === '' ? '/' : p
 }
 
-export function RouterProvider({ children }: { children: ReactNode }) {
+export function RouterProvider({ children, initialPath = '/' }: { children: ReactNode; initialPath?: string }) {
   const [path, setPath] = useState<string>(() =>
-    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/',
+    typeof window !== 'undefined' ? normalizePath(window.location.pathname) : normalizePath(initialPath),
   )
 
   useEffect(() => {
@@ -109,18 +110,61 @@ export function Link({ href, replace = false, onClick, children, ...rest }: Link
   )
 }
 
-/** Sets document title and meta description dynamically */
+/** Keeps client-side navigation metadata aligned with prerendered HTML. */
 export function PageMeta({ title, description }: { title: string; description?: string }) {
   useEffect(() => {
-    document.title = title
-    if (description) {
-      let meta = document.querySelector('meta[name="description"]')
-      if (!meta) {
-        meta = document.createElement('meta')
-        meta.setAttribute('name', 'description')
-        document.head.appendChild(meta)
+    const rawPath = normalizePath(window.location.pathname)
+    const path = (rawPath in seoPages ? rawPath : '/') as SeoPath
+    const page = seoPages[path]
+    const pageTitle = page?.title ?? title
+    const pageDescription = page?.description ?? description
+    const canonical = `${seoOrigin}${path === '/' ? '/' : path}`
+
+    const setMeta = (attribute: 'name' | 'property', key: string, value: string) => {
+      let element = document.head.querySelector<HTMLMetaElement>(`meta[${attribute}="${key}"]`)
+      if (!element) {
+        element = document.createElement('meta')
+        element.setAttribute(attribute, key)
+        document.head.appendChild(element)
       }
-      meta.setAttribute('content', description)
+      element.content = value
+    }
+
+    document.title = pageTitle
+    if (pageDescription) setMeta('name', 'description', pageDescription)
+    setMeta('name', 'robots', page.index ? 'index, follow' : 'noindex, follow')
+    setMeta('property', 'og:type', 'website')
+    setMeta('property', 'og:site_name', 'Zeno Finance')
+    setMeta('property', 'og:title', pageTitle)
+    setMeta('property', 'og:description', pageDescription ?? '')
+    setMeta('property', 'og:url', canonical)
+    setMeta('property', 'og:image', seoImage)
+    setMeta('property', 'og:image:alt', 'Zeno Finance app expense tracking screen')
+    setMeta('name', 'twitter:card', 'summary_large_image')
+    setMeta('name', 'twitter:title', pageTitle)
+    setMeta('name', 'twitter:description', pageDescription ?? '')
+    setMeta('name', 'twitter:image', seoImage)
+
+    let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
+    if (!link) {
+      link = document.createElement('link')
+      link.rel = 'canonical'
+      document.head.appendChild(link)
+    }
+    link.href = canonical
+
+    const schema = seoSchema(path)
+    let script = document.head.querySelector<HTMLScriptElement>('#seo-schema')
+    if (schema) {
+      if (!script) {
+        script = document.createElement('script')
+        script.id = 'seo-schema'
+        script.type = 'application/ld+json'
+        document.head.appendChild(script)
+      }
+      script.textContent = JSON.stringify(schema)
+    } else {
+      script?.remove()
     }
   }, [title, description])
 

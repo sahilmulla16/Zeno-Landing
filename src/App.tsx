@@ -15,6 +15,7 @@ import { ContactSupport } from './pages/ContactSupport'
 import { PrivacyPolicy } from './pages/PrivacyPolicy'
 import { ResearchOnboarding } from './pages/ResearchOnboarding'
 import { TermsOfUse } from './pages/TermsOfUse'
+import { CookiePolicy } from './pages/CookiePolicy'
 
 function LandingPage() {
   useEffect(() => refreshOnLoad(), [])
@@ -55,6 +56,8 @@ function Routes() {
       return <PrivacyPolicy />
     case '/terms':
       return <TermsOfUse />
+    case '/cookies':
+      return <CookiePolicy />
     case '/support':
       return <ContactSupport />
     case '/research':
@@ -64,9 +67,9 @@ function Routes() {
   }
 }
 
-export default function App() {
+export default function App({ initialPath }: { initialPath?: string } = {}) {
   return (
-    <RouterProvider>
+    <RouterProvider initialPath={initialPath}>
       <Routes />
     </RouterProvider>
   )

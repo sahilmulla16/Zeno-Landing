@@ -71,7 +71,12 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/terms" className="text-[15px] text-white/75 transition-colors hover:text-white">
-                  Terms of Use
+                  Terms &amp; Conditions
+                </Link>
+              </li>
+              <li>
+                <Link href="/cookies" className="text-[15px] text-white/75 transition-colors hover:text-white">
+                  Cookie Policy
                 </Link>
               </li>
               <li>

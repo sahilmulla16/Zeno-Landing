@@ -150,12 +150,15 @@ export function ShowcasePinned() {
               </li>
             )
           })}
+          {/* Keep the last phone screen pinned until its statement has finished scrolling. */}
+          <li aria-hidden="true" className="h-[24dvh]" />
         </ol>
 
         <div>
-          <div className="sticky top-0 flex h-screen items-center justify-center">
+          {/* 117.647dvh compensates for the site's body zoom of 0.85. */}
+          <div className="sticky top-[88px] flex h-[calc(117.647dvh-88px)] items-center justify-center">
             <div data-phone-wrap>
-              <PhoneFrame screens={SCREEN_LIST} active={shown} width="min(380px, 40vh)" />
+              <PhoneFrame screens={SCREEN_LIST} active={shown} width="min(380px, 36dvh)" />
             </div>
           </div>
         </div>
@@ -169,7 +172,7 @@ export function ShowcasePinned() {
         <div
           onTouchStart={handleTouchStart}
           onTouchEnd={handleTouchEnd}
-          className="sticky top-14 sm:top-16 z-10 flex h-[calc(100dvh-4rem)] flex-col justify-between pt-2 pb-5 select-none"
+          className="sticky top-[88px] z-10 flex h-[calc(117.647dvh-88px)] flex-col items-center justify-center gap-5 select-none"
         >
           {/* Vertical Slider Motion Indicator placed at the rightmost part */}
           <div className="absolute right-2 sm:right-3.5 top-1/2 -translate-y-1/2 z-20 flex flex-col items-center gap-1.5 rounded-full border border-white/10 bg-black/40 p-1 backdrop-blur-md shadow-lg">
@@ -193,7 +196,7 @@ export function ShowcasePinned() {
           </div>
 
           {/* Top Section: Animated Statement */}
-          <div className="flex flex-col items-center text-center px-6 pt-1">
+          <div className="flex flex-col items-center px-6 text-center">
             <div
               key={active}
               className="flex flex-col items-center animate-in fade-in slide-in-from-bottom-2 duration-300"
@@ -207,25 +210,26 @@ export function ShowcasePinned() {
           {/* Center Section: Elevated titanium-frame phone with padding above and below */}
           <div
             data-phone-wrap-mobile
-            className="my-auto flex items-center justify-center px-4 py-3 sm:py-4 transition-transform duration-500"
+            className="flex shrink-0 items-center justify-center px-4 transition-transform duration-500"
           >
             <PhoneFrame
               screens={SCREEN_LIST}
               active={shown}
-              width="min(245px, 44vh, 60vw)"
+              width="min(245px, 32dvh, 60vw)"
               priority={true}
             />
           </div>
 
           {/* Bottom Section: Interaction cue with dedicated padding above and below */}
-          <div className="pt-2 pb-4 flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-white/40">
+          <div className="flex items-center justify-center gap-1.5 text-[11.5px] font-medium text-white/40">
             <span>Scroll or swipe to explore</span>
             <span className="animate-bounce text-[13px]">↓</span>
           </div>
         </div>
 
         {/* Scroll trigger checkpoints driving the sticky progression */}
-        <div className="-mt-[calc(100dvh-3.5rem)] pointer-events-none">
+        {/* The negative margin must match the sticky panel's height. */}
+        <div className="-mt-[calc(117.647dvh-88px)] pointer-events-none">
           {showcase.map((s) => (
             <div
               key={s.title}
@@ -235,6 +239,7 @@ export function ShowcasePinned() {
             />
           ))}
         </div>
+        <div aria-hidden="true" className="h-[24dvh]" />
       </div>
     </section>
   )

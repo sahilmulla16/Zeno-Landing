@@ -94,7 +94,7 @@ export const faqs = [
   },
   {
     q: 'What information is stored locally?',
-    a: 'Zeno’s finance assistant runs on a local AI engine inside the app. A full breakdown of what is stored on your device, and what if anything leaves it, will be published in the privacy policy before launch.',
+    a: 'Your financial ledger and Zeno AI queries stay on your device. Authentication, optional diagnostics, and website form submissions use separate services. Read the Privacy Policy for the full breakdown.',
   },
   {
     q: 'Is Zeno available on iOS?',

@@ -63,7 +63,7 @@ export function FinalCta() {
           }`}
         >
           <img
-            src="img/hand-budget.webp"
+            src="/img/hand-budget.webp"
             alt="A hand holding a phone showing Zeno’s budgets screen"
             width={1024}
             height={1536}

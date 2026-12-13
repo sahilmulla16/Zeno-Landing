@@ -58,6 +58,7 @@ export const site = {
   links: {
     privacy: '/privacy',
     terms: '/terms',
+    cookies: '/cookies',
     support: '/support',
     instagram: (env.VITE_INSTAGRAM_URL as string | undefined) ?? '',
     threads:

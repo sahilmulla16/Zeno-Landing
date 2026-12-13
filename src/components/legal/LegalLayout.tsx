@@ -26,12 +26,13 @@ export function LegalLayout({
 
   const tabs = [
     { label: 'Privacy Policy', href: '/privacy', icon: Shield },
-    { label: 'Terms of Use', href: '/terms', icon: FileText },
+    { label: 'Terms & Conditions', href: '/terms', icon: FileText },
+    { label: 'Cookie Policy', href: '/cookies', icon: FileText },
     { label: 'Contact & Support', href: '/support', icon: HelpCircle },
   ]
 
   return (
-    <div className="min-h-screen bg-[var(--color-ink,#0b0b0f)] text-white antialiased selection:bg-violet-soft/40">
+    <div className="legal-page min-h-screen bg-[var(--color-ink,#0b0b0f)] text-white antialiased selection:bg-violet-soft/40">
       {/* Top Header */}
       <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[#0b0b0f]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-5xl items-center justify-between px-5 md:px-8">

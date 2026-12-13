@@ -158,7 +158,7 @@ export function Hero() {
 
       <div ref={art} className="relative z-10 mx-auto -mt-[3vh] w-full px-2 sm:-mt-[4vh] md:-mt-[8vh] md:w-[min(1000px,112%)]">
         <img
-          src="img/hand-home.webp"
+          src="/img/hand-home.webp"
           alt="A hand holding a phone showing the Zeno home screen with wallet and latest transactions"
           width={1024}
           height={1536}
