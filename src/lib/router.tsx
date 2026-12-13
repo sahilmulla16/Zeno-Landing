@@ -48,14 +48,12 @@ export function RouterProvider({ children, initialPath = '/' }: { children: Reac
       setPath(target)
       const hash = to.includes('#') ? to.split('#')[1] : null
       if (hash) {
-        setTimeout(() => {
+        const scrollWhenReady = (attempt = 0) => {
           const el = document.getElementById(hash)
-          if (el) {
-            el.scrollIntoView({ behavior: 'smooth' })
-          } else {
-            window.scrollTo({ top: 0, behavior: 'instant' })
-          }
-        }, 50)
+          if (el) el.scrollIntoView({ behavior: 'smooth' })
+          else if (attempt < 60) requestAnimationFrame(() => scrollWhenReady(attempt + 1))
+        }
+        requestAnimationFrame(() => scrollWhenReady())
       } else {
         window.scrollTo({ top: 0, behavior: 'instant' })
       }

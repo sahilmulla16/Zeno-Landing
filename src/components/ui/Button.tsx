@@ -1,6 +1,8 @@
 import type { AnchorHTMLAttributes } from 'react'
+import { Link } from '../../lib/router'
 
 interface Props extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  href: string
   variant?: 'solid' | 'ghost'
   size?: 'md' | 'lg'
 }
@@ -13,11 +15,11 @@ export function Button({ variant = 'solid', size = 'md', className = '', childre
       ? 'bg-white text-black hover:bg-white/85'
       : 'border border-white/15 bg-white/[0.04] text-white hover:bg-white/10'
   return (
-    <a
+    <Link
       className={`inline-flex items-center justify-center rounded-full font-semibold tracking-[-0.01em] transition-[background-color,transform] duration-300 active:scale-[0.97] ${sizes} ${looks} ${className}`}
       {...rest}
     >
       {children}
-    </a>
+    </Link>
   )
 }

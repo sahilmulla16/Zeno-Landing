@@ -215,7 +215,7 @@ export function ShowcasePinned() {
             <PhoneFrame
               screens={SCREEN_LIST}
               active={shown}
-              width="min(245px, 32dvh, 60vw)"
+              width="min(265px, 35dvh, 66vw)"
               priority={true}
             />
           </div>
