@@ -5,7 +5,7 @@ import { PhoneFrame, SCREENS } from '../phone-mockups/PhoneFrame'
 import { Chart, Sparkle, Target, Zap } from '../ui/Icons'
 
 const ICONS = { zap: Zap, target: Target, chart: Chart, sparkle: Sparkle }
-const SCREEN_LIST = [SCREENS.home, SCREENS.budget, SCREENS.ai]
+const SCREEN_LIST = [SCREENS.home, SCREENS.budget, SCREENS.spending, SCREENS.ai]
 
 /**
  * Desktop: The phone is CSS-`sticky` in the right column while the statements scroll past on the left;
@@ -20,7 +20,7 @@ export function ShowcasePinned() {
   const [active, setActive] = useState(0)
   const touchStartX = useRef<number | null>(null)
 
-  const screenIndex = (key: 'home' | 'budget' | 'ai') => SCREEN_LIST.indexOf(SCREENS[key])
+  const screenIndex = (key: keyof typeof SCREENS) => SCREEN_LIST.indexOf(SCREENS[key])
   const shown = screenIndex(showcase[active].screen)
 
   function scrollToStep(i: number) {

@@ -6,7 +6,7 @@ import {
   type AnchorHTMLAttributes,
   type ReactNode,
 } from 'react'
-import { seoImage, seoOrigin, seoPages, seoSchema, type SeoPath } from '../config/seo'
+import { shareImage, seoOrigin, seoPages, seoSchema, type SeoPath } from '../config/seo'
 
 interface RouterContextType {
   path: string
@@ -138,12 +138,12 @@ export function PageMeta({ title, description }: { title: string; description?: 
     setMeta('property', 'og:title', pageTitle)
     setMeta('property', 'og:description', pageDescription ?? '')
     setMeta('property', 'og:url', canonical)
-    setMeta('property', 'og:image', seoImage)
+    setMeta('property', 'og:image', shareImage(path))
     setMeta('property', 'og:image:alt', 'Zeno Finance app expense tracking screen')
     setMeta('name', 'twitter:card', 'summary_large_image')
     setMeta('name', 'twitter:title', pageTitle)
     setMeta('name', 'twitter:description', pageDescription ?? '')
-    setMeta('name', 'twitter:image', seoImage)
+    setMeta('name', 'twitter:image', shareImage(path))
 
     let link = document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')
     if (!link) {

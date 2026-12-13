@@ -21,8 +21,11 @@ const meta = (name, content, property = false) =>
 
 try {
   const { default: App } = await vite.ssrLoadModule('/src/App.tsx')
-  const { seoOrigin, seoImage, seoPages, seoSchema } = await vite.ssrLoadModule('/src/config/seo.ts')
+  const { seoOrigin, shareImage, seoPages, seoSchema } = await vite.ssrLoadModule('/src/config/seo.ts')
 
+  const locations = Object.keys(seoPages).filter(key=>seoPages[key].index)
+  const sitemap = await readFile(join(dist,'sitemap.xml'),'utf8')
+  if (locations.some(key=>!sitemap.includes('<loc>'+seoOrigin+key+'</loc>')) || sitemap.split('<loc>').length!==locations.length+1) throw Error('Update public/sitemap.xml')
   for (const [path, page] of Object.entries(seoPages)) {
     const url = `${seoOrigin}${path}`
     const schema = seoSchema(path)
@@ -35,12 +38,12 @@ try {
       meta('og:title', page.title, true),
       meta('og:description', page.description, true),
       meta('og:url', url, true),
-      meta('og:image', seoImage, true),
+      meta('og:image', shareImage(path), true),
       meta('og:image:alt', 'Zeno Finance app expense tracking screen', true),
       meta('twitter:card', 'summary_large_image'),
       meta('twitter:title', page.title),
       meta('twitter:description', page.description),
-      meta('twitter:image', seoImage),
+      meta('twitter:image', shareImage(path)),
       schema ? `<script id="seo-schema" type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>` : '',
     ].filter(Boolean).join('\n    ')
 

@@ -10,7 +10,7 @@ export const navLinks = [
 
 export const hero = {
   lines: ['Stop Guessing', 'Where Your Money Goes.'],
-  body: 'Track expenses, understand your spending, and make better money decisions with Zeno.',
+  body: 'Zeno Finance is an expense tracker for Android. Log payments, set monthly budgets and ask Zeno AI about your spending.',
   primary: 'Join the Waitlist',
   secondary: 'Explore Zeno',
 }
@@ -31,12 +31,12 @@ export const overview = {
   },
 }
 
-export type ShowcaseScreen = 'home' | 'budget' | 'ai'
+export type ShowcaseScreen = 'home' | 'budget' | 'spending' | 'ai'
 
 export const showcase: { title: string; screen: ShowcaseScreen; icon: 'zap' | 'target' | 'chart' | 'sparkle' }[] = [
   { title: 'Track every rupee without the friction.', screen: 'home', icon: 'zap' },
   { title: 'Set limits and watch your burn rate.', screen: 'budget', icon: 'target' },
-  { title: 'See exactly where your money goes.', screen: 'budget', icon: 'chart' },
+  { title: 'See exactly where your money goes.', screen: 'spending', icon: 'chart' },
   { title: 'Ask Zeno before you spend.', screen: 'ai', icon: 'sparkle' },
 ]
 
@@ -90,7 +90,7 @@ export const faqs = [
   },
   {
     q: 'Does Zeno require special permissions?',
-    a: 'Permission requirements depend on which features you use. We will list exactly which permissions each feature needs, and why, before the beta opens.',
+    a: 'Smart Auto-Track needs Notification Access. Voice entry uses the microphone. The volume shortcut uses optional accessibility access. You can log expenses manually without those permissions.',
   },
   {
     q: 'What information is stored locally?',

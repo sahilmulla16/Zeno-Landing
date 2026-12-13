@@ -1,10 +1,42 @@
 import { useEffect, useState } from 'react'
+import { features } from '../../config/product'
+import { useRouter } from '../../lib/router'
 import { navLinks } from '../../config/content'
 import { Logo } from '../brand/Logo'
 import { Button } from '../ui/Button'
 import { Close, Menu } from '../ui/Icons'
 
+function FeatureMenu() {
+  return (
+    <details
+      className="menu-feature relative text-[15px] font-semibold"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.currentTarget.open = false
+          e.currentTarget.querySelector('summary')?.focus()
+        }
+      }}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) e.currentTarget.open = false
+      }}
+    >
+      <summary className="px-4 py-3 md:p-0">Features &#8964;</summary>
+      <div className="rounded-3xl border border-white/10 bg-[#121216] p-2 shadow-2xl md:absolute md:right-0 md:top-10 md:w-[350px]">
+        <a href="/features">All features &rarr;</a>
+        {features.map((f) => (
+          <a key={f.slug} href={'/features/' + f.slug}>
+            {f.name}
+            <span>{f.hint}</span>
+          </a>
+        ))}
+      </div>
+    </details>
+  )
+}
+
 export function Navbar() {
+  const { path } = useRouter()
+  const prefix = path === '/' ? '' : '/'
   const [open, setOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState('#top')
@@ -61,21 +93,33 @@ export function Navbar() {
         <Logo />
 
         <ul className="hidden items-center gap-5 md:flex lg:gap-8">
-          {navLinks.map((l) => (
-            <li key={l.href}>
-              <a
-                href={l.href}
-                aria-current={active === l.href ? 'true' : undefined}
-                className={`text-[14px] font-semibold transition-colors duration-300 hover:text-white lg:text-[15px] ${
-                  active === l.href ? 'text-white' : 'text-white/70'
-                }`}
-              >
-                {l.label}
-              </a>
-            </li>
-          ))}
+          {navLinks.map((l) =>
+            l.href === '#features' ? (
+              <li key={l.href}>
+                <FeatureMenu />
+              </li>
+            ) : (
+              <li key={l.href}>
+                <a
+                  href={prefix + l.href}
+                  aria-current={!prefix && active === l.href ? 'true' : undefined}
+                  className={`text-[14px] font-semibold transition-colors duration-300 hover:text-white lg:text-[15px] ${
+                    !prefix && active === l.href ? 'text-white' : 'text-white/70'
+                  }`}
+                >
+                  {l.label}
+                </a>
+              </li>
+            ),
+          )}
           <li>
-            <Button href="#waitlist" className="!h-[48px] !px-5 text-[15px] lg:!h-[54px] lg:!px-8 lg:text-[17px]">
+            <a href="/blog">Blog</a>
+          </li>
+          <li>
+            <Button
+              href={prefix + '#waitlist'}
+              className="!h-[48px] !px-5 text-[15px] lg:!h-[54px] lg:!px-8 lg:text-[17px]"
+            >
               Join Waitlist
             </Button>
           </li>
@@ -95,22 +139,33 @@ export function Navbar() {
         <div
           id="mobile-menu"
           hidden={!open}
-          className="absolute inset-x-0 top-[72px] rounded-[24px] border border-white/10 bg-[#0d0d10]/95 p-4 backdrop-blur-xl md:hidden"
+          className="absolute inset-x-0 top-[72px] max-h-[calc(100svh-100px)] overflow-y-auto rounded-[24px] border border-white/10 bg-[#0d0d10]/95 p-4 backdrop-blur-xl md:hidden"
         >
           <ul className="flex flex-col">
-            {navLinks.map((l) => (
-              <li key={l.href}>
-                <a
-                  href={l.href}
-                  onClick={() => setOpen(false)}
-                  className="block rounded-xl px-4 py-3 text-base font-semibold text-white/80 hover:bg-white/5"
-                >
-                  {l.label}
-                </a>
-              </li>
-            ))}
+            {navLinks.map((l) =>
+              l.href === '#features' ? (
+                <li key={l.href}>
+                  <FeatureMenu />
+                </li>
+              ) : (
+                <li key={l.href}>
+                  <a
+                    href={prefix + l.href}
+                    onClick={() => setOpen(false)}
+                    className="block rounded-xl px-4 py-3 text-base font-semibold text-white/80 hover:bg-white/5"
+                  >
+                    {l.label}
+                  </a>
+                </li>
+              ),
+            )}
+            <li>
+              <a className="block px-4 py-3" href="/blog">
+                Blog
+              </a>
+            </li>
             <li className="pt-2">
-              <Button href="#waitlist" onClick={() => setOpen(false)} className="w-full">
+              <Button href={prefix + '#waitlist'} onClick={() => setOpen(false)} className="w-full">
                 Join Waitlist
               </Button>
             </li>

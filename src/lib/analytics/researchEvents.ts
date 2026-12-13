@@ -4,6 +4,8 @@
  */
 
 export type ResearchEvent =
+  | 'feature_page_viewed' | 'interactive_demo_started' | 'interactive_demo_completed'
+  | 'product_video_played' | 'waitlist_clicked' | 'related_feature_clicked'
   | 'waitlist_signup_success'
   | 'research_invitation_viewed'
   | 'research_started'

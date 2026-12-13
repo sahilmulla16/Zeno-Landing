@@ -10,7 +10,7 @@ function MaybeLink({ href, children, external, label }: { href?: string; childre
   const cls = 'text-[15px] text-white/75 transition-colors hover:text-white'
   if (!href) {
     return (
-      <span aria-disabled="true" title="Coming soon" aria-label={label} className="text-[15px] text-white/35">
+      <span role="link" aria-disabled="true" title="Coming soon" aria-label={label} className="text-[15px] text-white/60">
         {children}
       </span>
     )
@@ -47,8 +47,10 @@ export function Footer() {
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-10 sm:grid-cols-3">
           <div>
-            <h4 className="mb-4 text-[16px] font-medium">Company</h4>
+            <h2 className="mb-4 text-[16px] font-medium">Company</h2>
             <ul className="space-y-2.5">
+              <li><a href="/features">All features</a></li>
+              <li><a href="/blog">Blog</a></li>
               {footer.company.map((l) => {
                 const targetHref = path === '/' ? l.href : `/${l.href}`
                 return (
@@ -62,7 +64,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="mb-4 text-[16px] font-medium">Legal</h4>
+            <h2 className="mb-4 text-[16px] font-medium">Legal</h2>
             <ul className="space-y-2.5">
               <li>
                 <Link href="/privacy" className="text-[15px] text-white/75 transition-colors hover:text-white">
@@ -87,7 +89,7 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h4 className="mb-4 text-[16px] font-medium">Social</h4>
+            <h2 className="mb-4 text-[16px] font-medium">Social</h2>
             <ul className="space-y-2.5">
               <li>
                 <MaybeLink href={links.instagram} external>
@@ -109,7 +111,7 @@ export function Footer() {
         </nav>
       </div>
 
-      <p className="mx-auto mt-16 max-w-[1560px] text-[13px] text-white/40 lg:px-[7%]">
+      <p className="mx-auto mt-16 max-w-[1560px] text-[13px] text-white/60 lg:px-[7%]">
         © {site.year} {site.name}. All rights reserved.
       </p>
     </footer>

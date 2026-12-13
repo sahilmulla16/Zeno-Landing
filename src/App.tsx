@@ -17,6 +17,9 @@ import { ResearchOnboarding } from './pages/ResearchOnboarding'
 import { TermsOfUse } from './pages/TermsOfUse'
 import { CookiePolicy } from './pages/CookiePolicy'
 
+import { Product } from './pages/Product'
+import { seoPages } from './config/seo'
+
 function LandingPage() {
   useEffect(() => refreshOnLoad(), [])
 
@@ -62,8 +65,10 @@ function Routes() {
       return <ContactSupport />
     case '/research':
       return <ResearchOnboarding />
-    default:
+    case '/':
       return <LandingPage />
+    default:
+      return seoPages[path] ? <Product key={path}/> : <main className="p-24"><h1>Page not found</h1><a href="/">Return home</a></main>
   }
 }
 
