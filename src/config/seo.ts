@@ -8,7 +8,7 @@ export const seoPages: Record<string, Metadata> = {
   '/features': {
     title: 'Expense Tracking and Budgeting Features | Zeno Finance',
     description:
-      'Explore Android shortcuts, automatic tracking, local spending insights and monthly budgets with interactive Zeno Finance demos.',
+      'Explore automatic expense tracking, Quick Add, monthly budgets, recurring subscriptions and local spending insights in Zeno Finance for Android.',
     index: true,
     media: 'budget',
   },

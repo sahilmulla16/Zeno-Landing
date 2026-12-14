@@ -117,7 +117,7 @@
         'The tracker counts recorded spending against your chosen limit. A bank balance also reflects deposits, transfers and other activity.',
       ],
     ],
-    related: [2, 1],
+    related: [2, 1, 5],
     guide: 1,
   },
   {
@@ -148,7 +148,38 @@
         'Open Profile → Privacy & Data → Privacy Consents. Product analytics and crash diagnostics are separate choices, both off by default.',
       ],
     ],
-    related: [0, 2],
+    related: [0, 2, 5],
+    guide: 1,
+  },
+  {
+    slug: 'subscription-tracker',
+    name: 'Subscription Tracker',
+    media: 'subscriptions',
+    hint: 'See recurring costs and renewal dates.',
+    title: 'Subscription Tracker for Android | Zeno Finance',
+    heading: 'Know what renews next.',
+    description:
+      'Keep recurring costs in view with a monthly average, upcoming payments, subscription details and a renewal calendar in Zeno Finance.',
+    problem: 'Small renewals add up',
+    story:
+      'A mobile plan and two streaming services renew on different days. The Subscriptions view brings their amounts and renewal dates together, so the next charge is easier to plan for.',
+    steps: [
+      'Open Subscriptions to review active items, monthly average and payments due soon.',
+      'Open an item to check its renewal date, category, account and billing history.',
+      'Use the calendar to scan upcoming renewals, or Add New to record another recurring cost.',
+    ],
+    preview: 'Zeno Subscriptions shows recurring costs, renewal dates and a calendar',
+    questions: [
+      [
+        'Does Zeno pay or cancel subscriptions for me?',
+        'No. The tracker helps you review recurring costs. Payments and cancellations remain with each provider.',
+      ],
+      [
+        'Is this the same as Zeno Plus?',
+        'No. Subscription Tracker is for recurring expenses you record. Zeno Plus is a separate app subscription.',
+      ],
+    ],
+    related: [3, 4],
     guide: 1,
   },
 ] as const

@@ -80,6 +80,11 @@ const prompts = [
   ],
 ]
 const payment = ['UPI alert received', 'Payment identified', 'Expense recorded', 'Overview updated']
+const subscriptionSamples = [
+  { name: 'Mobile plan', amount: 570, period: 'monthly' },
+  { name: 'Streaming', amount: 299, period: 'monthly' },
+  { name: 'Gym', amount: 1500, period: 'yearly' },
+] as const
 const flows = [
   [
     'Offline',
@@ -103,6 +108,7 @@ function Demo({ feature: f, step, setStep }: { feature: Feature; step: number; s
   const [amount, setAmount] = useState('60')
   const [category, setCategory] = useState('Food & Drinks')
   const [saved, setSaved] = useState(false)
+  const [selectedSubscriptions, setSelectedSubscriptions] = useState<string[]>(subscriptionSamples.map((item) => item.name))
   const started = useRef(false)
   const complete = useRef(false)
   function interact(done = true) {
@@ -113,6 +119,10 @@ function Demo({ feature: f, step, setStep }: { feature: Feature; step: number; s
   }
   const percent = Math.round(840000 / budget)
   const over = budget < 8400
+  const monthlySubscriptions = Math.round(subscriptionSamples.reduce(
+    (total, item) => total + (selectedSubscriptions.includes(item.name) ? item.amount / (item.period === 'yearly' ? 12 : 1) : 0),
+    0,
+  ))
   return (
     <div className="trial">
       <small>Interactive demo / Sample data only</small>
@@ -285,6 +295,32 @@ function Demo({ feature: f, step, setStep }: { feature: Feature; step: number; s
           </div>
         </>
       )}
+      {f.media === 'subscriptions' && (
+        <>
+          <div className="sequence">
+            {subscriptionSamples.map((item) => (
+              <button
+                key={item.name}
+                type="button"
+                aria-pressed={selectedSubscriptions.includes(item.name)}
+                onClick={() => {
+                  setSelectedSubscriptions((current) => current.includes(item.name)
+                    ? current.filter((name) => name !== item.name)
+                    : [...current, item.name])
+                  interact()
+                }}
+              >
+                <span>{item.name} / {item.period}</span>
+                <strong>{money(item.amount)}</strong>
+              </button>
+            ))}
+          </div>
+          <div className="response" aria-live="polite">
+            Estimated monthly cost: <strong>{money(monthlySubscriptions)}</strong>
+            <p>Sample amounts only. This estimate divides the yearly item by 12; the app calendar shows actual renewal dates.</p>
+          </div>
+        </>
+      )}
     </div>
   )
 }
@@ -384,7 +420,7 @@ function FeatureIndex() {
             <p>{f.description}</p>
             <a href={'/features/' + f.slug}>Explore {f.name} →</a>
           </div>
-          <Device feature={f} video={i < 4 ? '/media/zeno/' + f.media + '.mp4' : undefined} />
+          <Device feature={f} video={f.media === 'weekly' ? undefined : '/media/zeno/' + f.media + '.mp4'} />
         </section>
       ))}
     </>
