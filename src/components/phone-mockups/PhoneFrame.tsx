@@ -1,6 +1,10 @@
+import { useEffect, useRef, useState } from 'react'
+
 export interface ScreenShot {
   src: string
   alt: string
+  videoSrc?: string
+  videoPoster?: string
 }
 
 interface Props {
@@ -19,8 +23,57 @@ interface Props {
  * Screens are stacked and cross-faded with opacity only (cheap, no layout work).
  */
 export function PhoneFrame({ screens, active = 0, width = '320px', glow = true, priority = false, className = '' }: Props) {
+  const frameRef = useRef<HTMLDivElement>(null)
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
+  const manuallyPaused = useRef(false)
+  const [playback, setPlayback] = useState({ screen: active, playing: false })
+  const playing = playback.screen === active && playback.playing
+  const setPlaying = (value: boolean) => setPlayback({ screen: active, playing: value })
+
+  useEffect(() => {
+    const video = videoRefs.current[active]
+    videoRefs.current.forEach((item, index) => { if (index !== active) item?.pause() })
+    manuallyPaused.current = false
+    if (!video || !frameRef.current) return
+
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    let visible = false
+    const syncPlayback = () => {
+      if (visible && !motion.matches && !manuallyPaused.current) {
+        void video.play().then(() => setPlayback({ screen: active, playing: true })).catch(() => setPlayback({ screen: active, playing: false }))
+      } else {
+        video.pause()
+        setPlayback({ screen: active, playing: false })
+      }
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting
+      syncPlayback()
+    }, { threshold: 0.2 })
+    observer.observe(frameRef.current)
+    motion.addEventListener('change', syncPlayback)
+    return () => {
+      observer.disconnect()
+      motion.removeEventListener('change', syncPlayback)
+      video.pause()
+    }
+  }, [active])
+
+  function togglePlayback() {
+    const video = videoRefs.current[active]
+    if (!video) return
+    if (playing) {
+      manuallyPaused.current = true
+      video.pause()
+      setPlaying(false)
+    } else {
+      manuallyPaused.current = false
+      void video.play().then(() => setPlaying(true)).catch(() => setPlaying(false))
+    }
+  }
+
   return (
-    <div className={`@container relative shrink-0 ${className}`} style={{ width }}>
+    <div ref={frameRef} className={`@container relative shrink-0 ${className}`} style={{ width }}>
       {glow && (
         <div
           aria-hidden="true"
@@ -40,7 +93,23 @@ export function PhoneFrame({ screens, active = 0, width = '320px', glow = true, 
         <span aria-hidden className="absolute -right-[0.9cqw] top-[27%] h-[14%] w-[1.2cqw] rounded-r bg-[#34343e]" />
         <div className="relative size-full overflow-hidden rounded-[12.9cqw] bg-black p-[2.2cqw]">
           <div className="relative size-full overflow-hidden rounded-[10.7cqw] bg-[#f4f6fb]">
-            {screens.map((s, i) => (
+            {screens.map((s, i) => s.videoSrc ? (
+              <video
+                key={s.src}
+                ref={(node) => { videoRefs.current[i] = node }}
+                src={s.videoSrc}
+                poster={s.videoPoster ?? s.src}
+                aria-label={s.alt}
+                aria-hidden={i === active ? undefined : true}
+                tabIndex={-1}
+                muted
+                loop
+                playsInline
+                preload="none"
+                className="absolute inset-0 size-full scale-[1.015] object-cover transition-opacity duration-700 ease-out"
+                style={{ opacity: i === active ? 1 : 0 }}
+              />
+            ) : (
               <img
                 key={s.src}
                 src={s.src}
@@ -55,6 +124,16 @@ export function PhoneFrame({ screens, active = 0, width = '320px', glow = true, 
                 style={{ opacity: i === active ? 1 : 0 }}
               />
             ))}
+            {screens[active]?.videoSrc && (
+              <button
+                type="button"
+                onClick={togglePlayback}
+                aria-label={`${playing ? 'Pause' : 'Play'} ${screens[active].alt} video`}
+                className="absolute bottom-[5cqw] right-[5cqw] z-10 rounded-full border border-white/20 bg-[#111827]/85 px-2.5 py-1.5 text-[clamp(10px,3.2cqw,13px)] font-semibold text-white backdrop-blur-sm transition-colors hover:bg-[#111827]"
+              >
+                {playing ? 'Pause' : 'Play'}
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -63,8 +142,8 @@ export function PhoneFrame({ screens, active = 0, width = '320px', glow = true, 
 }
 
 export const SCREENS = {
-  home: { src: '/img/screen-home.webp', alt: 'Zeno home screen with wallet card and latest transactions' },
-  budget: { src: '/media/zeno/budget.webp', alt: 'Zeno budgets screen showing monthly limits and budget spent' },
-  spending: { src: '/media/zeno/transactions.webp', alt: 'Zeno transactions screen showing spending by purchase and category' },
-  ai: { src: '/img/screen-ai.webp', alt: 'Zeno AI assistant ready to answer questions about your money' },
+  home: { src: '/img/screen-home.webp', alt: 'Zeno Quick Add expense recording', videoSrc: '/media/zeno/quick.mp4', videoPoster: '/media/zeno/quick.webp' },
+  budget: { src: '/media/zeno/budget.webp', alt: 'Zeno budgets screen showing monthly limits and budget spent', videoSrc: '/media/zeno/budget.mp4' },
+  spending: { src: '/media/zeno/transactions.webp', alt: 'Zeno transactions screen showing spending by purchase and category', videoSrc: '/media/zeno/transactions.mp4' },
+  ai: { src: '/img/screen-ai.webp', alt: 'Zeno AI assistant answering a spending question', videoSrc: '/media/zeno/ai.mp4', videoPoster: '/media/zeno/ai.webp' },
 } satisfies Record<string, ScreenShot>
