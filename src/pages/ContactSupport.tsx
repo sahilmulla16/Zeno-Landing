@@ -137,7 +137,15 @@ export function ContactSupport() {
                 <span>Privacy &amp; Data Deletion Requests</span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-white/65">
-                To unsubscribe from waitlist updates or request permanent deletion of your email from our marketing tables, select &ldquo;Privacy &amp; Data Request&rdquo; in the form or email us at <code className="rounded bg-white/10 px-1 py-0.5 text-amber-200">{operator.privacyEmail}</code>.
+                To unsubscribe from waitlist updates or request permanent account &amp; data deletion, visit our{' '}
+                <Link href="/delete-account" className="text-amber-200 underline hover:text-white">
+                  Delete Account
+                </Link>{' '}
+                page, select &ldquo;Privacy &amp; Data Request&rdquo; in the form, or email us at{' '}
+                <a href={`mailto:${operator.privacyEmail}`} className="font-mono text-amber-200 underline hover:text-white">
+                  {operator.privacyEmail}
+                </a>
+                .
               </p>
             </div>
 

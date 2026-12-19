@@ -53,6 +53,12 @@ export const seoPages: Record<string, Metadata> = {
       'Contact Zeno Finance for app support, waitlist questions, feedback, or privacy requests through the support form.',
     index: true,
   },
+  '/delete-account': {
+    title: 'Delete your Zeno Finance account | Zeno Finance',
+    description:
+      'Request permanent deletion of your Zeno Finance account, authentication profile, and associated server data.',
+    index: true,
+  },
   '/research': {
     title: 'Early Access Research | Zeno Finance',
     description: 'Tell Zeno Finance what you need from an Android expense tracker.',

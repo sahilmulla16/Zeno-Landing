@@ -47,6 +47,12 @@ export const site = {
       (env.VITE_SUPPORT_ENDPOINT as string | undefined) ||
       (supabaseUrl ? `${supabaseUrl}/functions/v1/support-ticket` : ''),
   },
+  accountDeletion: {
+    /** Supabase Edge Function that handles account deletion requests & verification. */
+    endpoint:
+      (env.VITE_ACCOUNT_DELETION_ENDPOINT as string | undefined) ||
+      (supabaseUrl ? `${supabaseUrl}/functions/v1/account-deletion` : ''),
+  },
   research: {
     /** Supabase Edge Function that stores user research responses. */
     endpoint:
@@ -54,12 +60,13 @@ export const site = {
       (supabaseUrl ? `${supabaseUrl}/functions/v1/user-research` : ''),
   },
   // TODO(config): set these in .env — see .env.example
-  contactEmail: (env.VITE_CONTACT_EMAIL as string | undefined) ?? '',
+  contactEmail: (env.VITE_CONTACT_EMAIL as string | undefined) || 'zeno-support@sahiltech.app',
   links: {
     privacy: '/privacy',
     terms: '/terms',
     cookies: '/cookies',
     support: '/support',
+    deleteAccount: '/delete-account',
     instagram: (env.VITE_INSTAGRAM_URL as string | undefined) ?? '',
     threads:
       ((env.VITE_THREADS_URL as string | undefined) ||

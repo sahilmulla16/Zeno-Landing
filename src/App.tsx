@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Faq } from './components/faq/Faq'
 import { StillQuestions } from './components/faq/StillQuestions'
 import { BenefitsSlider } from './components/feature-sections/BenefitsSlider'
@@ -12,6 +12,7 @@ import { FinalCta } from './components/waitlist/FinalCta'
 import { refreshOnLoad } from './lib/motion'
 import { PageMeta, RouterProvider, useRouter } from './lib/router'
 import { ContactSupport } from './pages/ContactSupport'
+import { DeleteAccount } from './pages/DeleteAccount'
 import { PrivacyPolicy } from './pages/PrivacyPolicy'
 import { ResearchOnboarding } from './pages/ResearchOnboarding'
 import { TermsOfUse } from './pages/TermsOfUse'
@@ -19,6 +20,9 @@ import { CookiePolicy } from './pages/CookiePolicy'
 
 import { Product } from './pages/Product'
 import { seoPages } from './config/seo'
+
+// Founder stories stay local until Sahil approves the first-person drafts.
+const FounderJournal = import.meta.env.DEV ? lazy(() => import('./pages/FounderJournal')) : null
 
 function LandingPage() {
   useEffect(() => refreshOnLoad(), [])
@@ -63,11 +67,16 @@ function Routes() {
       return <CookiePolicy />
     case '/support':
       return <ContactSupport />
+    case '/delete-account':
+      return <DeleteAccount />
     case '/research':
       return <ResearchOnboarding />
     case '/':
       return <LandingPage />
     default:
+      if (FounderJournal && path.startsWith('/blog/') && !seoPages[path]) {
+        return <Suspense fallback={<main className="min-h-screen" />}><FounderJournal /></Suspense>
+      }
       return seoPages[path] ? <Product key={path}/> : <main className="p-24"><h1>Page not found</h1><a href="/">Return home</a></main>
   }
 }

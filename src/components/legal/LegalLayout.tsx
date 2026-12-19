@@ -29,6 +29,7 @@ export function LegalLayout({
     { label: 'Terms & Conditions', href: '/terms', icon: FileText },
     { label: 'Cookie Policy', href: '/cookies', icon: FileText },
     { label: 'Contact & Support', href: '/support', icon: HelpCircle },
+    { label: 'Delete Account', href: '/delete-account', icon: Shield },
   ]
 
   return (
