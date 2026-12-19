@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from 'react'
+import { lazy, Suspense, useEffect, type ComponentType } from 'react'
 import { Faq } from './components/faq/Faq'
 import { StillQuestions } from './components/faq/StillQuestions'
 import { BenefitsSlider } from './components/feature-sections/BenefitsSlider'
@@ -22,7 +22,11 @@ import { Product } from './pages/Product'
 import { seoPages } from './config/seo'
 
 // Founder stories stay local until Sahil approves the first-person drafts.
-const FounderJournal = import.meta.env.DEV ? lazy(() => import('./pages/FounderJournal')) : null
+const founderModules = import.meta.env.DEV ? import.meta.glob('./pages/FounderJournal.tsx') : {}
+const founderLoader = founderModules['./pages/FounderJournal.tsx'] as
+  | (() => Promise<{ default: ComponentType }>)
+  | undefined
+const FounderJournal = founderLoader ? lazy(founderLoader) : null
 
 function LandingPage() {
   useEffect(() => refreshOnLoad(), [])
